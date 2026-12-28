@@ -1,5 +1,5 @@
 /* =========================================================
-   BrettenWood Projects – style.css
+   Brettenwood Projects – style.css
    Black & White Professional Theme
    ========================================================= */
 
@@ -1936,4 +1936,18 @@ main,
   margin-right: 0.75rem;
   object-fit: cover;
   border-radius: var(--bw-radius);
+}
+
+/* Business name beside the logo */
+.bw-brand-name {
+  font-family: var(--bw-font-head);
+  font-size: clamp(0.95rem, 4vw, 1.15rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--bw-black);
+}
+
+.bw-brand-name--footer {
+  color: var(--bw-white);
 }

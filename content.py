@@ -24,7 +24,7 @@ DEFAULTS = {'settings': {'phone': '+27 73 852 0277',
                                'Umhlanga',
                                'Zimbali',
                                'Inland KZN'],
-              'meta_description': 'BrettenWood Projects – Professional water backup and tank installation '
+              'meta_description': 'Brettenwood Projects – Professional water backup and tank installation '
                                   'services across KwaZulu-Natal, South Africa.'},
  'hero': {'badge': 'KwaZulu-Natal Premier Water Infrastructure',
           'title_line1': 'Reliable Water',
@@ -84,7 +84,7 @@ DEFAULTS = {'settings': {'phone': '+27 73 852 0277',
            {'icon': 'fa-mountain', 'name': 'Inland KZN', 'desc': 'Hillcrest, Kloof, Waterfall, Midlands'}],
  'about': {'eyebrow': 'About Us',
            'title': 'A Decade of Water Infrastructure Excellence',
-           'lead': 'Founded in KwaZulu-Natal, BrettenWood Projects has grown from a local plumbing outfit '
+           'lead': 'Founded in KwaZulu-Natal, Brettenwood Projects has grown from a local plumbing outfit '
                    "into the region's premier water backup specialists. We combine engineering rigour with a "
                    "deep understanding of KZN's unique water supply challenges.",
            'bullets': ['Fully registered and insured',
@@ -100,7 +100,7 @@ DEFAULTS = {'settings': {'phone': '+27 73 852 0277',
            'stat4_value': '24/7',
            'stat4_label': 'Emergency Support'},
  'cta': {'title': 'Ready for zero downtime?',
-         'text': 'Join hundreds of KZN homeowners who have secured their water supply with BrettenWood '
+         'text': 'Join hundreds of KZN homeowners who have secured their water supply with Brettenwood '
                  'Projects.',
          'btn1': 'Book an Assessment',
          'btn2': 'Read Reviews'},
@@ -186,7 +186,7 @@ DEFAULTS = {'settings': {'phone': '+27 73 852 0277',
  'quote': {'eyebrow': 'WhatsApp Quotation',
            'title': 'Get a Quote',
            'subtitle': 'Tell us what you need and send it straight to us on WhatsApp.',
-           'greeting': 'Hi BrettenWood Projects, I would like a quotation.',
+           'greeting': 'Hi Brettenwood Projects, I would like a quotation.',
            'button': 'Send on WhatsApp',
            'other_option': 'Not sure – please advise me',
            'property_types': ['House',

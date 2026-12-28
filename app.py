@@ -472,7 +472,7 @@ def submit_contact():
         flash('Please fill in your name and message.', 'danger')
         return redirect(url_for('contact'))
     return redirect(whatsapp_url(whatsapp_message(
-        'Hi BrettenWood Projects, I have an enquiry.',
+        'Hi Brettenwood Projects, I have an enquiry.',
         [('Name', form_value('name')), ('Phone', form_value('phone')),
          ('Email', form_value('email')), ('Area', form_value('area'))],
         'Message', form_value('message', 1200))), code=303)

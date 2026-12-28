@@ -1,4 +1,4 @@
-# BrettenWood Projects website
+# Brettenwood Projects website
 
 Flask site with an admin portal at `/bw-admin-portal`. Content lives in `data/brettenwood.db` (SQLite) and photos in `static/images/`.
 
