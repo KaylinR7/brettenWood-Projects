@@ -130,7 +130,7 @@
             <div class="mb-4">
               <label class="bw-form-label">Rating <span class="text-danger">*</span></label>
               <div class="bw-star-rating" id="starRating">
-                {% for i in range(1, 6) %}
+                {% for i in range(5, 0, -1) %}
                 <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" required>
                 <label for="star{{ i }}" title="{{ i }} star{% if i != 1 %}s{% endif %}">
                   <i class="fa-solid fa-star"></i>

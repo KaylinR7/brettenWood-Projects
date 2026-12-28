@@ -11,7 +11,7 @@
         <span class="bw-section-eyebrow bw-section-eyebrow--light">Hidden Portal</span>
         <h1 class="bw-page-title">Admin Dashboard</h1>
         <p class="bw-page-subtitle">
-          Manage your live portfolio projects directly from your phone.
+          Manage your live portfolio and homepage content directly from your phone.
         </p>
       </div>
     </div>
@@ -20,22 +20,21 @@
 
 <section class="bw-section">
   <div class="container-xl">
-    <div class="row justify-content-center">
 
-      {% if not is_authenticated %}
-      <!-- Password Protected Login Card -->
+    {% if not is_authenticated %}
+    <!-- ===== LOGIN CARD ===== -->
+    <div class="row justify-content-center">
       <div class="col-md-6 col-lg-5" data-aos="fade-up">
         <div class="bw-form-card text-center">
           <i class="fa-solid fa-lock fa-3x mb-3 text-dark"></i>
           <h2 class="fw-bold mb-3">Access Portal</h2>
           <p class="text-muted mb-4">Enter your administrative password to log in.</p>
-          
           <form method="POST" action="{{ url_for('admin_portal') }}">
             <input type="hidden" name="action" value="login">
             <div class="mb-4 text-start">
               <label for="admin-password" class="bw-form-label">Password</label>
-              <input type="password" id="admin-password" name="password" 
-                     class="form-control bw-form-input text-center" 
+              <input type="password" id="admin-password" name="password"
+                     class="form-control bw-form-input text-center"
                      placeholder="••••••••" required>
             </div>
             <button type="submit" class="btn bw-btn-primary w-100 btn-lg">
@@ -44,143 +43,562 @@
           </form>
         </div>
       </div>
-      
-      {% else %}
-      
-      <!-- Authenticated View: Upload & List -->
-      <!-- Upload Column -->
-      <div class="col-lg-5 mb-5" data-aos="fade-right">
-        <div class="bw-form-card">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold mb-0">Publish Project</h2>
-            <form method="POST" action="{{ url_for('admin_portal') }}" class="m-0">
-              <input type="hidden" name="action" value="logout">
-              <button type="submit" class="btn btn-sm btn-outline-danger uppercase tracking-wide px-2 py-1 small">
-                Logout <i class="fa-solid fa-right-from-bracket ms-1"></i>
-              </button>
-            </form>
-          </div>
-          
-          <form method="POST" action="{{ url_for('submit_project') }}" enctype="multipart/form-data" id="uploadForm">
-            <!-- Project Title -->
-            <div class="mb-3">
-              <label for="proj-title" class="bw-form-label">Project Title <span class="text-danger">*</span></label>
-              <input type="text" id="proj-title" name="title" class="form-control bw-form-input" 
-                     placeholder="e.g. Ballito 5000L Installation" required>
-            </div>
-
-            <!-- Description -->
-            <div class="mb-3">
-              <label for="proj-desc" class="bw-form-label">Description <span class="text-muted">(optional)</span></label>
-              <textarea id="proj-desc" name="description" class="form-control bw-form-textarea" 
-                        rows="3" placeholder="Specs, pump size, or suburb details..."></textarea>
-            </div>
-
-            <!-- Category -->
-            <div class="mb-3">
-              <label for="proj-cat" class="bw-form-label">Category</label>
-              <select id="proj-cat" name="category" class="form-select bw-form-select">
-                <option value="residential">Residential</option>
-                <option value="commercial">Commercial</option>
-              </select>
-            </div>
-
-            <!-- Image File Selection -->
-            <div class="mb-4">
-              <label for="proj-file" class="bw-form-label">Image Files <span class="text-danger">*</span></label>
-              <input type="file" id="proj-file" name="files" class="form-control bw-form-input" 
-                     accept="image/*" multiple required>
-              <small class="text-muted d-block mt-1">Select one or more photos (Supports PNG, JPG, JPEG, and WebP).</small>
-            </div>
-
-            <button type="submit" class="btn bw-btn-primary btn-lg w-100" id="uploadBtn">
-              <i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload to Portfolio
-            </button>
-          </form>
-        </div>
-      </div>
-      
-      <!-- Existing List Column -->
-      <div class="col-lg-7" data-aos="fade-left">
-        <div class="bw-form-card">
-          <h2 class="fw-bold mb-4">Current Projects ({{ portfolio|length }})</h2>
-          
-          {% if portfolio %}
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead>
-                <tr>
-                  <th scope="col" style="width: 80px;">Image</th>
-                  <th scope="col">Project</th>
-                  <th scope="col">Category</th>
-                  <th scope="col" class="text-end">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for item in portfolio %}
-                <tr>
-                  <td>
-                    {% if item.primary_image %}
-                    <img src="{{ url_for('static', filename=item.primary_image.url) }}" alt="{{ item.title }}" 
-                         style="width: 60px; height: 45px; object-fit: cover; border-radius: 4px;">
-                    {% else %}
-                    <div class="bg-light text-center" style="width: 60px; height: 45px; border-radius: 4px; line-height: 45px;">
-                      <i class="fa-solid fa-image text-muted"></i>
-                    </div>
-                    {% endif %}
-                  </td>
-                  <td>
-                    <strong class="d-block small">{{ item.title }}</strong>
-                    <span class="text-muted small d-block text-truncate" style="max-width: 240px;">
-                      {{ item.images|length }} photo(s)
-                    </span>
-                  </td>
-                  <td>
-                    <span class="badge bg-dark text-uppercase small" style="font-size: 0.65rem;">
-                      {{ item.category }}
-                    </span>
-                  </td>
-                  <td class="text-end">
-                    <form method="POST" action="{{ url_for('delete_project', project_id=item.id) }}"
-                          onsubmit="return confirm('Are you sure you want to delete this project and all its photos permanently?');">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">
-                        <i class="fa-regular fa-trash-can"></i>
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% else %}
-          <div class="text-center py-4 text-muted">
-            <i class="fa-solid fa-images fa-2x mb-2 d-block"></i>
-            <p class="mb-0">No projects uploaded yet.</p>
-          </div>
-          {% endif %}
-        </div>
-      </div>
-      
-      {% endif %}
-
     </div>
+
+    {% else %}
+
+    <!-- ===== AUTHENTICATED: TABBED DASHBOARD ===== -->
+
+    <!-- Top bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0"><i class="fa-solid fa-gauge-high me-2"></i>Dashboard</h2>
+      <form method="POST" action="{{ url_for('admin_portal') }}" class="m-0">
+        <input type="hidden" name="action" value="logout">
+        <button type="submit" class="btn btn-sm btn-outline-danger px-3">
+          Logout <i class="fa-solid fa-right-from-bracket ms-1"></i>
+        </button>
+      </form>
+    </div>
+
+    <!-- Tab navigation -->
+    <ul class="nav bw-admin-tabs mb-4" id="adminTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab active" id="tab-portfolio-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-portfolio" type="button" role="tab">
+          <i class="fa-solid fa-images me-1"></i> Portfolio
+          <span class="bw-tab-badge">{{ portfolio|length }}</span>
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-hero-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-hero" type="button" role="tab">
+          <i class="fa-solid fa-house me-1"></i> Hero
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-stats-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-stats" type="button" role="tab">
+          <i class="fa-solid fa-chart-bar me-1"></i> Stats
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-features-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-features" type="button" role="tab">
+          <i class="fa-solid fa-star me-1"></i> Features
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-services-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-services" type="button" role="tab">
+          <i class="fa-solid fa-list-check me-1"></i> Services
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-areas-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-areas" type="button" role="tab">
+          <i class="fa-solid fa-map-location-dot me-1"></i> Areas
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-about-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-about" type="button" role="tab">
+          <i class="fa-solid fa-circle-info me-1"></i> About
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="bw-admin-tab" id="tab-cta-btn" data-bs-toggle="tab"
+                data-bs-target="#tab-cta" type="button" role="tab">
+          <i class="fa-solid fa-bullhorn me-1"></i> CTA
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab content -->
+    <div class="tab-content" id="adminTabsContent">
+
+      <!-- ===== TAB: PORTFOLIO ===== -->
+      <div class="tab-pane fade show active" id="tab-portfolio" role="tabpanel">
+        <div class="row g-4">
+          <!-- Upload form -->
+          <div class="col-lg-5">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-4"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Publish New Project</h3>
+              <form method="POST" action="{{ url_for('submit_project') }}" enctype="multipart/form-data" id="uploadForm">
+                <div class="mb-3">
+                  <label for="proj-title" class="bw-form-label">Project Title <span class="text-danger">*</span></label>
+                  <input type="text" id="proj-title" name="title" class="form-control bw-form-input"
+                         placeholder="e.g. Ballito 5000L Installation" required>
+                </div>
+                <div class="mb-3">
+                  <label for="proj-desc" class="bw-form-label">Description <span class="text-muted">(optional)</span></label>
+                  <textarea id="proj-desc" name="description" class="form-control bw-form-textarea"
+                            rows="3" placeholder="Specs, pump size, or suburb details..."></textarea>
+                </div>
+                <div class="mb-3">
+                  <label for="proj-cat" class="bw-form-label">Category</label>
+                  <select id="proj-cat" name="category" class="form-select bw-form-select">
+                    <option value="residential">Residential</option>
+                    <option value="commercial">Commercial</option>
+                  </select>
+                </div>
+                <div class="mb-4">
+                  <label for="proj-file" class="bw-form-label">Image Files <span class="text-danger">*</span></label>
+                  <input type="file" id="proj-file" name="files" class="form-control bw-form-input"
+                         accept="image/*" multiple required>
+                  <small class="text-muted d-block mt-1">Select one or more photos (PNG, JPG, JPEG, WebP).</small>
+                </div>
+                <button type="submit" class="btn bw-btn-primary btn-lg w-100" id="uploadBtn">
+                  <i class="fa-solid fa-cloud-arrow-up me-2"></i>Upload to Portfolio
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Projects list -->
+          <div class="col-lg-7">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-4"><i class="fa-solid fa-folder-open me-2"></i>Current Projects ({{ portfolio|length }})</h3>
+              {% if portfolio %}
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th style="width:80px">Image</th>
+                      <th>Project</th>
+                      <th>Category</th>
+                      <th class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for item in portfolio %}
+                    <tr>
+                      <td>
+                        {% if item.primary_image %}
+                        <img src="{{ url_for('static', filename=item.primary_image.url) }}" alt="{{ item.title }}"
+                             style="width:60px;height:45px;object-fit:cover;border-radius:4px;">
+                        {% else %}
+                        <div class="bg-light text-center" style="width:60px;height:45px;border-radius:4px;line-height:45px;">
+                          <i class="fa-solid fa-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                      </td>
+                      <td>
+                        <strong class="d-block small">{{ item.title }}</strong>
+                        <span class="text-muted small">{{ item.images|length }} photo(s)</span>
+                      </td>
+                      <td>
+                        <span class="badge bg-dark text-uppercase" style="font-size:0.65rem;">{{ item.category }}</span>
+                      </td>
+                      <td class="text-end">
+                        <form method="POST" action="{{ url_for('delete_project', project_id=item.id) }}"
+                              onsubmit="return confirm('Delete this project and all its photos permanently?');">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-regular fa-trash-can"></i>
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% else %}
+              <div class="text-center py-4 text-muted">
+                <i class="fa-solid fa-images fa-2x mb-2 d-block"></i>
+                <p class="mb-0">No projects uploaded yet.</p>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-portfolio -->
+
+
+      <!-- ===== TAB: HERO ===== -->
+      <div class="tab-pane fade" id="tab-hero" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-house me-2"></i>Hero Section</h3>
+              <p class="text-muted small mb-4">Controls the large banner at the top of the homepage.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="hero">
+                <div class="mb-3">
+                  <label class="bw-form-label">Badge Text</label>
+                  <input type="text" name="badge" class="form-control bw-form-input"
+                         value="{{ home_content.hero.badge }}">
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Title — Line 1</label>
+                    <input type="text" name="title_line1" class="form-control bw-form-input"
+                           value="{{ home_content.hero.title_line1 }}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Title — Accent Word</label>
+                    <input type="text" name="title_accent" class="form-control bw-form-input"
+                           value="{{ home_content.hero.title_accent }}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Title — Line 2</label>
+                    <input type="text" name="title_line2" class="form-control bw-form-input"
+                           value="{{ home_content.hero.title_line2 }}">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="bw-form-label">Subtitle / Description</label>
+                  <textarea name="subtitle" class="form-control bw-form-textarea" rows="3">{{ home_content.hero.subtitle }}</textarea>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-md-6">
+                    <label class="bw-form-label">Primary Button Text</label>
+                    <input type="text" name="btn_primary_text" class="form-control bw-form-input"
+                           value="{{ home_content.hero.btn_primary_text }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="bw-form-label">Secondary Button Text</label>
+                    <input type="text" name="btn_secondary_text" class="form-control bw-form-input"
+                           value="{{ home_content.hero.btn_secondary_text }}">
+                  </div>
+                </div>
+                <p class="bw-form-label mb-2 mt-2">Anchor Strip (below hero)</p>
+                <div class="row g-2 mb-4">
+                  <div class="col-md-4">
+                    <input type="text" name="strip_left" class="form-control bw-form-input"
+                           placeholder="Left" value="{{ home_content.hero.strip_left }}">
+                  </div>
+                  <div class="col-md-4">
+                    <input type="text" name="strip_center" class="form-control bw-form-input"
+                           placeholder="Centre" value="{{ home_content.hero.strip_center }}">
+                  </div>
+                  <div class="col-md-4">
+                    <input type="text" name="strip_right" class="form-control bw-form-input"
+                           placeholder="Right" value="{{ home_content.hero.strip_right }}">
+                  </div>
+                </div>
+                <button type="submit" class="btn bw-btn-primary w-100">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save Hero Section
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-hero -->
+
+
+      <!-- ===== TAB: STATS ===== -->
+      <div class="tab-pane fade" id="tab-stats" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-chart-bar me-2"></i>Stats Banner</h3>
+              <p class="text-muted small mb-4">The 4 numbers displayed in the dark bar below the hero.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="stats">
+                {% for stat in home_content.stats %}
+                <div class="bw-admin-repeater-row mb-3 p-3">
+                  <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                      <label class="bw-form-label">FA Icon class</label>
+                      <input type="text" name="stat_icon" class="form-control bw-form-input"
+                             value="{{ stat.icon }}" placeholder="e.g. fa-house">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="bw-form-label">Value</label>
+                      <input type="text" name="stat_value" class="form-control bw-form-input"
+                             value="{{ stat.value }}" placeholder="e.g. 500+">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="bw-form-label">Label</label>
+                      <input type="text" name="stat_label" class="form-control bw-form-input"
+                             value="{{ stat.label }}" placeholder="e.g. Installations">
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn bw-btn-primary w-100 mt-2">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save Stats
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-stats -->
+
+
+      <!-- ===== TAB: FEATURES (Why Choose Us) ===== -->
+      <div class="tab-pane fade" id="tab-features" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-10">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-star me-2"></i>Why Choose Us — Feature Cards</h3>
+              <p class="text-muted small mb-4">Edit the 4 feature cards in the "Why Choose Us" section.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="features">
+                {% for feat in home_content.features %}
+                <div class="bw-admin-repeater-row mb-3 p-3">
+                  <div class="row g-2">
+                    <div class="col-md-3">
+                      <label class="bw-form-label">FA Icon</label>
+                      <input type="text" name="feat_icon" class="form-control bw-form-input"
+                             value="{{ feat.icon }}" placeholder="fa-screwdriver-wrench">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="bw-form-label">Title</label>
+                      <input type="text" name="feat_title" class="form-control bw-form-input"
+                             value="{{ feat.title }}">
+                    </div>
+                    <div class="col-md-5">
+                      <label class="bw-form-label">Description</label>
+                      <textarea name="feat_text" class="form-control bw-form-textarea" rows="2">{{ feat.text }}</textarea>
+                    </div>
+                    <div class="col-12">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="feat_dark"
+                               value="{{ loop.index0 }}" id="feat_dark_{{ loop.index0 }}"
+                               {% if feat.dark %}checked{% endif %}>
+                        <label class="form-check-label small text-muted" for="feat_dark_{{ loop.index0 }}">
+                          Dark card style
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn bw-btn-primary w-100 mt-2">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save Features
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-features -->
+
+
+      <!-- ===== TAB: SERVICES ===== -->
+      <div class="tab-pane fade" id="tab-services" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-9">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-list-check me-2"></i>Services Section</h3>
+              <p class="text-muted small mb-4">The "Engineered Solutions" list on the homepage.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="services">
+                <div class="row g-2 mb-3">
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Eyebrow</label>
+                    <input type="text" name="eyebrow" class="form-control bw-form-input"
+                           value="{{ home_content.services.eyebrow }}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Section Title</label>
+                    <input type="text" name="title" class="form-control bw-form-input"
+                           value="{{ home_content.services.title }}">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Lead Paragraph</label>
+                    <textarea name="lead" class="form-control bw-form-textarea" rows="2">{{ home_content.services.lead }}</textarea>
+                  </div>
+                </div>
+                <hr class="my-3">
+                <p class="bw-form-label">Service Items</p>
+                {% for svc in home_content.services['items'] %}
+                <div class="bw-admin-repeater-row mb-2 p-3">
+                  <div class="row g-2">
+                    <div class="col-md-4">
+                      <label class="bw-form-label">Title</label>
+                      <input type="text" name="svc_title" class="form-control bw-form-input"
+                             value="{{ svc.title }}">
+                    </div>
+                    <div class="col-md-8">
+                      <label class="bw-form-label">Description</label>
+                      <textarea name="svc_desc" class="form-control bw-form-textarea" rows="2">{{ svc.desc }}</textarea>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn bw-btn-primary w-100 mt-3">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save Services
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-services -->
+
+
+      <!-- ===== TAB: AREAS ===== -->
+      <div class="tab-pane fade" id="tab-areas" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-9">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-map-location-dot me-2"></i>Service Areas</h3>
+              <p class="text-muted small mb-4">Edit the 4 service area cards on the homepage.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="areas">
+                {% for area in home_content.areas %}
+                <div class="bw-admin-repeater-row mb-3 p-3">
+                  <div class="row g-2">
+                    <div class="col-md-3">
+                      <label class="bw-form-label">FA Icon</label>
+                      <input type="text" name="area_icon" class="form-control bw-form-input"
+                             value="{{ area.icon }}" placeholder="fa-city">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="bw-form-label">Area Name</label>
+                      <input type="text" name="area_name" class="form-control bw-form-input"
+                             value="{{ area.name }}">
+                    </div>
+                    <div class="col-md-5">
+                      <label class="bw-form-label">Suburbs / Description</label>
+                      <input type="text" name="area_desc" class="form-control bw-form-input"
+                             value="{{ area.desc }}">
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn bw-btn-primary w-100 mt-2">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save Areas
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-areas -->
+
+
+      <!-- ===== TAB: ABOUT ===== -->
+      <div class="tab-pane fade" id="tab-about" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-9">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-2"></i>About Section</h3>
+              <p class="text-muted small mb-4">The dark "About Us" section and the 4 stat boxes.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="about">
+                <div class="row g-2 mb-3">
+                  <div class="col-md-4">
+                    <label class="bw-form-label">Eyebrow</label>
+                    <input type="text" name="eyebrow" class="form-control bw-form-input"
+                           value="{{ home_content.about.eyebrow }}">
+                  </div>
+                  <div class="col-md-8">
+                    <label class="bw-form-label">Title</label>
+                    <input type="text" name="title" class="form-control bw-form-input"
+                           value="{{ home_content.about.title }}">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="bw-form-label">Lead Paragraph</label>
+                  <textarea name="lead" class="form-control bw-form-textarea" rows="4">{{ home_content.about.lead }}</textarea>
+                </div>
+                <div class="mb-4">
+                  <label class="bw-form-label">Bullet Points <span class="text-muted">(one per line)</span></label>
+                  <textarea name="bullets" class="form-control bw-form-textarea" rows="5">{{ home_content.about.bullets | join('\n') }}</textarea>
+                </div>
+                <hr>
+                <p class="bw-form-label mt-3">Stat Boxes</p>
+                <div class="row g-2 mb-4">
+                  {% for n in [1,2,3,4] %}
+                  <div class="col-6 col-md-3">
+                    <label class="bw-form-label small">Stat {{ n }} Value</label>
+                    <input type="text" name="stat{{ n }}_value" class="form-control bw-form-input"
+                           value="{{ home_content.about['stat' ~ n ~ '_value'] }}">
+                    <label class="bw-form-label small mt-1">Stat {{ n }} Label</label>
+                    <input type="text" name="stat{{ n }}_label" class="form-control bw-form-input"
+                           value="{{ home_content.about['stat' ~ n ~ '_label'] }}">
+                  </div>
+                  {% endfor %}
+                </div>
+                <button type="submit" class="btn bw-btn-primary w-100">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save About Section
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-about -->
+
+
+      <!-- ===== TAB: CTA ===== -->
+      <div class="tab-pane fade" id="tab-cta" role="tabpanel">
+        <div class="row justify-content-center">
+          <div class="col-lg-7">
+            <div class="bw-form-card">
+              <h3 class="fw-bold mb-1"><i class="fa-solid fa-bullhorn me-2"></i>Call-to-Action Banner</h3>
+              <p class="text-muted small mb-4">The bottom "Ready for zero downtime?" section.</p>
+              <form method="POST" action="{{ url_for('save_home_section_route') }}">
+                <input type="hidden" name="section" value="cta">
+                <div class="mb-3">
+                  <label class="bw-form-label">Heading</label>
+                  <input type="text" name="title" class="form-control bw-form-input"
+                         value="{{ home_content.cta.title }}">
+                </div>
+                <div class="mb-3">
+                  <label class="bw-form-label">Body Text</label>
+                  <textarea name="text" class="form-control bw-form-textarea" rows="3">{{ home_content.cta.text }}</textarea>
+                </div>
+                <div class="row g-2 mb-4">
+                  <div class="col-md-6">
+                    <label class="bw-form-label">Button 1 Text</label>
+                    <input type="text" name="btn1" class="form-control bw-form-input"
+                           value="{{ home_content.cta.btn1 }}">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="bw-form-label">Button 2 Text</label>
+                    <input type="text" name="btn2" class="form-control bw-form-input"
+                           value="{{ home_content.cta.btn2 }}">
+                  </div>
+                </div>
+                <button type="submit" class="btn bw-btn-primary w-100">
+                  <i class="fa-solid fa-floppy-disk me-2"></i>Save CTA Section
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div><!-- /tab-cta -->
+
+    </div><!-- /tab-content -->
+    {% endif %}
+
   </div>
 </section>
 
 {% endblock %}
 
+
 {% block extra_scripts %}
 {% if is_authenticated %}
 <script>
-// Loading spinner on submission
-document.getElementById('uploadForm').addEventListener('submit', function () {
-  const btn = document.getElementById('uploadBtn');
-  if (btn) {
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading and Publishing…';
-    btn.disabled = true;
+// Upload spinner
+const uploadForm = document.getElementById('uploadForm');
+if (uploadForm) {
+  uploadForm.addEventListener('submit', function () {
+    const btn = document.getElementById('uploadBtn');
+    if (btn) {
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading and Publishing…';
+      btn.disabled = true;
+    }
+  });
+}
+
+// Restore active tab from URL hash (e.g. after redirect back from save)
+(function () {
+  const hash = window.location.hash; // e.g. #tab-hero
+  if (hash) {
+    const targetBtn = document.querySelector(`[data-bs-target="${hash}"]`);
+    if (targetBtn) {
+      const allTabs = document.querySelectorAll('.bw-admin-tab');
+      const allPanes = document.querySelectorAll('.tab-pane');
+      allTabs.forEach(t => t.classList.remove('active'));
+      allPanes.forEach(p => { p.classList.remove('show', 'active'); });
+      targetBtn.classList.add('active');
+      const pane = document.querySelector(hash);
+      if (pane) pane.classList.add('show', 'active');
+    }
   }
-});
+})();
 </script>
 {% endif %}
 {% endblock %}

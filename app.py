@@ -1,5 +1,6 @@
 import os
 import glob
+import json
 import sqlite3
 from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, flash, g
@@ -84,6 +85,13 @@ def init_db():
         )
     ''')
 
+    cur.execute('''
+        CREATE TABLE IF NOT EXISTS home_content (
+            section TEXT PRIMARY KEY,
+            content TEXT NOT NULL
+        )
+    ''')
+
     # Migration from old portfolio_descriptions table to projects
     cur.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='portfolio_descriptions'")
     if cur.fetchone():
@@ -98,6 +106,75 @@ def init_db():
 
     conn.commit()
     conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Home page default content (used as fallback if DB has no saved value)
+# ---------------------------------------------------------------------------
+HOME_DEFAULTS = {
+    'hero': {
+        'badge': 'KwaZulu-Natal Premier Water Infrastructure',
+        'title_line1': 'Reliable Water',
+        'title_accent': 'Backup',
+        'title_line2': 'for KZN Homes',
+        'subtitle': "Specialised water security systems engineered for South Africa's coastal climate. Grundfos pumps, premium tanks, and expert installation\u2014all in one.",
+        'btn_primary_text': 'View Systems',
+        'btn_secondary_text': 'Get a Quote',
+        'strip_left': 'Ballito \u00b7 Salt Rock \u00b7 Zimbali',
+        'strip_center': 'Certified Engineering Partner',
+        'strip_right': '24/7 Support',
+    },
+    'stats': [
+        {'icon': 'fa-house',              'value': '500+', 'label': 'Installations'},
+        {'icon': 'fa-star',               'value': '4.9\u2605', 'label': 'Customer Rating'},
+        {'icon': 'fa-calendar-check',     'value': '10+',  'label': 'Years Experience'},
+        {'icon': 'fa-map-location-dot',   'value': '4',    'label': 'Service Regions'},
+    ],
+    'features': [
+        {'icon': 'fa-screwdriver-wrench', 'title': 'Expert Installation',   'text': "Our technicians are qualified plumbers and structural engineers who integrate water infrastructure into your property blueprint.", 'dark': False},
+        {'icon': 'fa-map-location-dot',   'title': 'Local KZN Expertise',   'text': "From the salt-heavy North Coast air to the Zimbali terrain, we understand KwaZulu-Natal's unique environmental challenges.", 'dark': True},
+        {'icon': 'fa-award',              'title': 'Premium Quality',        'text': 'We partner exclusively with top-tier manufacturers including Grundfos pumps and high-density UV-protected tank suppliers.', 'dark': False},
+        {'icon': 'fa-clock-rotate-left',  'title': 'Fast Turnaround',       'text': 'Most residential installations completed within 1\u20132 days. Emergency backup installations available 24/7 across KZN.', 'dark': False},
+    ],
+    'services': {
+        'eyebrow': 'What We Offer',
+        'title': 'Engineered Solutions',
+        'lead': 'Every system is custom-scoped for your property layout, water demand, and municipal supply characteristics.',
+        'items': [
+            {'title': 'Municipal Backup Systems',    'desc': 'Seamlessly switch to stored reserves during municipal outages with automated pressure-switch control.'},
+            {'title': 'Rainwater Harvesting',        'desc': 'Full-scale rainwater capture, filtration and treatment for non-potable household use.'},
+            {'title': 'Solar Pump Integration',      'desc': 'Photovoltaic-powered pump arrays for 100% off-grid water reliability.'},
+            {'title': 'Tank & Pump Maintenance',     'desc': 'Annual service contracts covering pump inspection, valve replacement, and tank cleaning.'},
+        ],
+    },
+    'areas': [
+        {'icon': 'fa-city',         'name': 'Durban Metro',  'desc': 'Greater Durban, Pinetown, Westville'},
+        {'icon': 'fa-umbrella-beach','name': 'South Coast',  'desc': 'Amanzimtoti, Scottburgh, Margate'},
+        {'icon': 'fa-water',        'name': 'North Coast',   'desc': 'Ballito, Salt Rock, Zimbali, Shakas Rock'},
+        {'icon': 'fa-mountain',     'name': 'Inland KZN',    'desc': 'Hillcrest, Kloof, Waterfall, Midlands'},
+    ],
+    'about': {
+        'eyebrow': 'About Us',
+        'title': 'A Decade of Water Infrastructure Excellence',
+        'lead': "Founded in KwaZulu-Natal, BrettenWood Projects has grown from a local plumbing outfit into the region's premier water backup specialists. We combine engineering rigour with a deep understanding of KZN's unique water supply challenges.",
+        'bullets': [
+            'Fully registered and insured',
+            'Grundfos Authorised Installer',
+            '10-year manufacturer tank warranties',
+            '1-year labour warranty on all installations',
+        ],
+        'stat1_value': '500+', 'stat1_label': 'Completed Projects',
+        'stat2_value': '10+',  'stat2_label': 'Years in Business',
+        'stat3_value': '4',    'stat3_label': 'Service Regions',
+        'stat4_value': '24/7', 'stat4_label': 'Emergency Support',
+    },
+    'cta': {
+        'title': 'Ready for zero downtime?',
+        'text': 'Join hundreds of KZN homeowners who have secured their water supply with BrettenWood Projects.',
+        'btn1': 'Book an Assessment',
+        'btn2': 'Read Reviews',
+    },
+}
 
 
 # ---------------------------------------------------------------------------
@@ -167,6 +244,34 @@ def save_project(title, description, category, filenames):
         cur.execute('INSERT INTO project_images (project_id, filename, is_primary) VALUES (?, ?, ?)', 
                     (project_id, fn, is_primary))
         
+    db.commit()
+
+
+def load_home_content():
+    """Return home content dict, merging DB values over defaults."""
+    db = get_db()
+    rows = db.execute('SELECT section, content FROM home_content').fetchall()
+    result = {}
+    for row in rows:
+        try:
+            result[row['section']] = json.loads(row['content'])
+        except (json.JSONDecodeError, TypeError):
+            pass
+    # Merge: DB values override defaults, missing sections use defaults
+    merged = {}
+    for key, default_val in HOME_DEFAULTS.items():
+        merged[key] = result.get(key, default_val)
+    return merged
+
+
+def save_home_section(section, data):
+    """Upsert a single home content section."""
+    db = get_db()
+    db.execute(
+        'INSERT INTO home_content (section, content) VALUES (?, ?) '
+        'ON CONFLICT(section) DO UPDATE SET content=excluded.content',
+        (section, json.dumps(data, ensure_ascii=False))
+    )
     db.commit()
 
 
@@ -264,7 +369,8 @@ TANK_SYSTEMS = [
 
 @app.route('/')
 def home():
-    return render_template('home.html')
+    content = load_home_content()
+    return render_template('home.html', content=content)
 
 
 @app.route('/systems')
@@ -321,12 +427,17 @@ def admin_portal():
 
     is_authenticated = session.get('is_admin', False)
 
-    # If logged in, show existing portfolio items
+    # If logged in, show existing portfolio items and home content
     portfolio_items = []
+    home_content = {}
     if is_authenticated:
         portfolio_items = load_projects()
+        home_content = load_home_content()
 
-    return render_template('admin.html', is_authenticated=is_authenticated, portfolio=portfolio_items)
+    return render_template('admin.html',
+                           is_authenticated=is_authenticated,
+                           portfolio=portfolio_items,
+                           home_content=home_content)
 
 
 @app.route('/submit_project', methods=['POST'])
@@ -365,6 +476,107 @@ def submit_project():
         flash(f'Error uploading project: {e}', 'danger')
 
     return redirect(url_for('admin_portal'))
+
+
+@app.route('/save_home_section', methods=['POST'])
+def save_home_section_route():
+    from flask import session
+    if not session.get('is_admin', False):
+        flash('Unauthorized.', 'danger')
+        return redirect(url_for('admin_portal'))
+
+    section = request.form.get('section', '').strip()
+    if not section or section not in HOME_DEFAULTS:
+        flash('Invalid section.', 'danger')
+        return redirect(url_for('admin_portal') + '#tab-' + section)
+
+    form = request.form
+
+    try:
+        if section == 'hero':
+            data = {
+                'badge':            form.get('badge', '').strip(),
+                'title_line1':      form.get('title_line1', '').strip(),
+                'title_accent':     form.get('title_accent', '').strip(),
+                'title_line2':      form.get('title_line2', '').strip(),
+                'subtitle':         form.get('subtitle', '').strip(),
+                'btn_primary_text': form.get('btn_primary_text', '').strip(),
+                'btn_secondary_text': form.get('btn_secondary_text', '').strip(),
+                'strip_left':       form.get('strip_left', '').strip(),
+                'strip_center':     form.get('strip_center', '').strip(),
+                'strip_right':      form.get('strip_right', '').strip(),
+            }
+        elif section == 'stats':
+            data = []
+            icons   = form.getlist('stat_icon')
+            values  = form.getlist('stat_value')
+            labels  = form.getlist('stat_label')
+            for icon, val, lbl in zip(icons, values, labels):
+                data.append({'icon': icon.strip(), 'value': val.strip(), 'label': lbl.strip()})
+        elif section == 'features':
+            data = []
+            icons   = form.getlist('feat_icon')
+            titles  = form.getlist('feat_title')
+            texts   = form.getlist('feat_text')
+            darks   = form.getlist('feat_dark')
+            for i, (icon, title, text) in enumerate(zip(icons, titles, texts)):
+                data.append({
+                    'icon': icon.strip(), 'title': title.strip(),
+                    'text': text.strip(), 'dark': str(i) in darks
+                })
+        elif section == 'services':
+            item_titles = form.getlist('svc_title')
+            item_descs  = form.getlist('svc_desc')
+            items = [{'title': t.strip(), 'desc': d.strip()}
+                     for t, d in zip(item_titles, item_descs)]
+            data = {
+                'eyebrow': form.get('eyebrow', '').strip(),
+                'title':   form.get('title', '').strip(),
+                'lead':    form.get('lead', '').strip(),
+                'items':   items,
+            }
+        elif section == 'areas':
+            data = []
+            icons  = form.getlist('area_icon')
+            names  = form.getlist('area_name')
+            descs  = form.getlist('area_desc')
+            for icon, name, desc in zip(icons, names, descs):
+                data.append({'icon': icon.strip(), 'name': name.strip(), 'desc': desc.strip()})
+        elif section == 'about':
+            bullets_raw = form.get('bullets', '').strip()
+            bullets = [b.strip() for b in bullets_raw.splitlines() if b.strip()]
+            data = {
+                'eyebrow':    form.get('eyebrow', '').strip(),
+                'title':      form.get('title', '').strip(),
+                'lead':       form.get('lead', '').strip(),
+                'bullets':    bullets,
+                'stat1_value': form.get('stat1_value', '').strip(),
+                'stat1_label': form.get('stat1_label', '').strip(),
+                'stat2_value': form.get('stat2_value', '').strip(),
+                'stat2_label': form.get('stat2_label', '').strip(),
+                'stat3_value': form.get('stat3_value', '').strip(),
+                'stat3_label': form.get('stat3_label', '').strip(),
+                'stat4_value': form.get('stat4_value', '').strip(),
+                'stat4_label': form.get('stat4_label', '').strip(),
+            }
+        elif section == 'cta':
+            data = {
+                'title': form.get('title', '').strip(),
+                'text':  form.get('text', '').strip(),
+                'btn1':  form.get('btn1', '').strip(),
+                'btn2':  form.get('btn2', '').strip(),
+            }
+        else:
+            flash('Unknown section.', 'danger')
+            return redirect(url_for('admin_portal'))
+
+        save_home_section(section, data)
+        flash(f'Home page \'{section}\' section updated successfully!', 'success')
+    except Exception as e:
+        app.logger.error(f'Failed to save home section {section}: {e}')
+        flash(f'Error saving section: {e}', 'danger')
+
+    return redirect(url_for('admin_portal') + '#tab-' + section)
 
 
 @app.route('/delete_project/<int:project_id>', methods=['POST'])
