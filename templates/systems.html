@@ -8,12 +8,9 @@
   <div class="container-xl">
     <div class="row align-items-center">
       <div class="col" data-aos="fade-right">
-        <span class="bw-section-eyebrow bw-section-eyebrow--light">What We Install</span>
-        <h1 class="bw-page-title">Tank Systems</h1>
-        <p class="bw-page-subtitle">
-          Complete water backup packages—tank, Grundfos pump, fittings, and installation included.
-          Available in <strong>JoJo</strong> or <strong>Eco</strong> tanks.
-        </p>
+        <span class="bw-section-eyebrow bw-section-eyebrow--light">{{ pages.systems_eyebrow }}</span>
+        <h1 class="bw-page-title">{{ pages.systems_title }}</h1>
+        <p class="bw-page-subtitle">{{ pages.systems_subtitle }}</p>
       </div>
     </div>
   </div>
@@ -31,12 +28,10 @@
         <div class="btn-group" role="group">
           <a href="?size=all"
              class="btn bw-filter-btn {% if size_filter == 'all' %}active{% endif %}">All</a>
-          <a href="?size=1000L"
-             class="btn bw-filter-btn {% if size_filter == '1000L' %}active{% endif %}">1000 L</a>
-          <a href="?size=2500L"
-             class="btn bw-filter-btn {% if size_filter == '2500L' %}active{% endif %}">2500 L</a>
-          <a href="?size=5000L"
-             class="btn bw-filter-btn {% if size_filter == '5000L' %}active{% endif %}">5000 L</a>
+          {% for c in capacities %}
+          <a href="{{ url_for('systems', size=c) }}"
+             class="btn bw-filter-btn {% if size_filter == c %}active{% endif %}">{{ c }}</a>
+          {% endfor %}
         </div>
       </div>
     </form>
@@ -50,120 +45,78 @@
     <div class="row g-4 justify-content-center">
       {% for system in systems %}
       <div class="col-md-6 col-xl-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}">
-        <div class="bw-system-card">
+        <div class="bw-system-card" data-system>
 
-          <!-- Image area with brand switcher -->
-          <div class="bw-system-img-wrap position-relative" id="img-wrap-{{ system.id }}">
-
-            <!-- JoJo image (default visible) -->
-            <img src="{{ url_for('static', filename=system.brands.jojo.image) }}"
-                 onerror="this.src='https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80'"
-                 alt="JoJo {{ system.capacity }} Water Tank"
-                 class="bw-system-img bw-brand-img bw-brand-img--active"
-                 id="img-jojo-{{ system.id }}">
-
-            <!-- Eco image (hidden by default) -->
-            <img src="{{ url_for('static', filename=system.brands.eco.image) }}"
-                 onerror="this.src='https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80'"
-                 alt="Eco {{ system.capacity }} Water Tank"
-                 class="bw-system-img bw-brand-img"
-                 id="img-eco-{{ system.id }}">
-
-            <!-- Brand toggle arrows -->
-            <button class="bw-brand-arrow bw-brand-arrow--prev"
-                    onclick="switchBrand('{{ system.id }}', -1)" aria-label="Previous brand">
-              <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button class="bw-brand-arrow bw-brand-arrow--next"
-                    onclick="switchBrand('{{ system.id }}', 1)" aria-label="Next brand">
-              <i class="fa-solid fa-chevron-right"></i>
-            </button>
-
-            <!-- Brand label pill -->
-            <div class="bw-brand-label-pill" id="brand-label-{{ system.id }}">
-              <span class="bw-brand-dot bw-brand-dot--jojo"></span>
-              <span id="brand-text-{{ system.id }}">JoJo</span>
-            </div>
-
-            <!-- Brand dots indicator -->
+          <!-- Tank photos, one per brand -->
+          <div class="bw-system-img-wrap position-relative">
+            {% for b in system.brands %}
+            {% if b.image %}
+            <img src="{{ url_for('static', filename=b.image) }}" alt="{{ b.tank_name or b.label }}" data-brand="{{ loop.index0 }}"
+                 class="bw-system-img bw-brand-img {% if loop.first %}bw-brand-img--active{% endif %}">
+            {% endif %}
+            {% endfor %}
+            {% if system.brands|length > 1 %}
+            <button type="button" class="bw-brand-arrow bw-brand-arrow--prev" data-switch="-1" aria-label="Previous brand"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="bw-brand-arrow bw-brand-arrow--next" data-switch="1" aria-label="Next brand"><i class="fa-solid fa-chevron-right"></i></button>
             <div class="bw-brand-dots">
-              <span class="bw-dot bw-dot--active" id="dot-jojo-{{ system.id }}"></span>
-              <span class="bw-dot" id="dot-eco-{{ system.id }}"></span>
+              {% for b in system.brands %}<span class="bw-dot {% if loop.first %}bw-dot--active{% endif %}" data-brand="{{ loop.index0 }}"></span>{% endfor %}
             </div>
+            {% endif %}
+            {% for b in system.brands %}{% if b.label %}
+            <div class="bw-brand-label-pill {% if not loop.first %}d-none{% endif %}" data-brand="{{ loop.index0 }}">{{ b.label }}</div>
+            {% endif %}{% endfor %}
           </div>
 
           <!-- Card body -->
           <div class="bw-system-body">
             <div class="d-flex align-items-center justify-content-between mb-2">
-              <h2 class="bw-system-title mb-0">{{ system.capacity }} System</h2>
-              <span class="bw-capacity-badge">{{ system.capacity }}</span>
+              <h2 class="bw-system-title mb-0">{{ system.name }}</h2>
+              {% if system.capacity %}<span class="bw-capacity-badge">{{ system.capacity }}</span>{% endif %}
             </div>
-            <p class="bw-system-pump mb-3">
-              <i class="fa-solid fa-gear me-1"></i>{{ system.pump }}
-            </p>
-            <p class="bw-system-pump-specs mb-3">
-              <i class="fa-solid fa-bolt me-1"></i>{{ system.pump_specs }}
-            </p>
-            <p class="bw-system-ideal mb-3">
-              <i class="fa-solid fa-house me-1"></i>Ideal for: <em>{{ system.ideal_for }}</em>
-            </p>
+            {% if system.price %}<p class="fw-bold fs-5 mb-3">{{ system.price }}</p>{% endif %}
+            {% if system.pump %}<p class="bw-system-pump mb-3"><i class="fa-solid fa-gear me-1"></i>{{ system.pump }}</p>{% endif %}
+            {% if system.pump_specs %}<p class="bw-system-pump-specs mb-3"><i class="fa-solid fa-bolt me-1"></i>{{ system.pump_specs }}</p>{% endif %}
+            {% if system.ideal_for %}<p class="bw-system-ideal mb-3"><i class="fa-solid fa-house me-1"></i>Ideal for: <em>{{ system.ideal_for }}</em></p>{% endif %}
 
-            <!-- Brand-specific tank details -->
-            <div class="bw-brand-detail mb-3" id="detail-jojo-{{ system.id }}">
-              <span class="bw-brand-detail-label">JoJo Tank</span>
-              <p class="small text-muted mb-1">{{ system.brands.jojo.tank_name }}</p>
-              <p class="small text-muted mb-0"><i class="fa-solid fa-layer-group me-1"></i>{{ system.brands.jojo.stand }}</p>
+            {% for b in system.brands %}
+            <div class="bw-brand-detail mb-3 {% if not loop.first %}d-none{% endif %}" data-brand="{{ loop.index0 }}">
+              <span class="bw-brand-detail-label">{{ b.label }} Tank</span>
+              <p class="small text-muted mb-1">{{ b.tank_name }}</p>
+              {% if b.stand %}<p class="small text-muted mb-0"><i class="fa-solid fa-layer-group me-1"></i>{{ b.stand }}</p>{% endif %}
             </div>
-            <div class="bw-brand-detail mb-3 d-none" id="detail-eco-{{ system.id }}">
-              <span class="bw-brand-detail-label">Eco Tank</span>
-              <p class="small text-muted mb-1">{{ system.brands.eco.tank_name }}</p>
-              <p class="small text-muted mb-0"><i class="fa-solid fa-layer-group me-1"></i>{{ system.brands.eco.stand }}</p>
-            </div>
+            {% endfor %}
 
-            <!-- Shared components -->
-            <div class="bw-components-toggle" id="toggle-{{ system.id }}">
-              <button class="bw-components-btn" type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#components-{{ system.id }}"
-                      aria-expanded="false">
+            <div class="bw-components-toggle">
+              <button class="bw-components-btn" type="button" data-bs-toggle="collapse"
+                      data-bs-target="#components-{{ loop.index }}" aria-expanded="false">
                 <i class="fa-solid fa-list-check me-2"></i>
                 What's Included
                 <i class="fa-solid fa-chevron-down ms-auto"></i>
               </button>
-              <div class="collapse" id="components-{{ system.id }}">
+              <div class="collapse" id="components-{{ loop.index }}">
                 <ul class="bw-components-list">
-                  <!-- Brand-specific tank -->
-                  <li id="comp-tank-jojo-{{ system.id }}">
-                    <i class="fa-solid fa-check bw-check-icon me-2"></i>
-                    {{ system.brands.jojo.tank_name }}
-                  </li>
-                  <li id="comp-tank-eco-{{ system.id }}" class="d-none">
-                    <i class="fa-solid fa-check bw-check-icon me-2"></i>
-                    {{ system.brands.eco.tank_name }}
-                  </li>
-                  <!-- Shared items -->
-                  {% for item in system.shared_components %}
+                  {% for b in system.brands %}{% if b.tank_name %}
+                  <li data-brand="{{ loop.index0 }}" {% if not loop.first %}class="d-none"{% endif %}><i class="fa-solid fa-check bw-check-icon me-2"></i>{{ b.tank_name }}</li>
+                  {% endif %}{% endfor %}
+                  {% for item in ([system.pump] if system.pump else []) + system.included %}
                   <li><i class="fa-solid fa-check bw-check-icon me-2"></i>{{ item }}</li>
                   {% endfor %}
-                  <!-- Brand-specific stand -->
-                  <li id="comp-stand-jojo-{{ system.id }}">
-                    <i class="fa-solid fa-check bw-check-icon me-2"></i>
-                    {{ system.brands.jojo.stand }}
-                  </li>
-                  <li id="comp-stand-eco-{{ system.id }}" class="d-none">
-                    <i class="fa-solid fa-check bw-check-icon me-2"></i>
-                    {{ system.brands.eco.stand }}
-                  </li>
+                  {% for b in system.brands %}{% if b.stand %}
+                  <li data-brand="{{ loop.index0 }}" {% if not loop.first %}class="d-none"{% endif %}><i class="fa-solid fa-check bw-check-icon me-2"></i>{{ b.stand }}</li>
+                  {% endif %}{% endfor %}
                 </ul>
               </div>
             </div>
           </div>
 
-          <!-- Card footer -->
+          <!-- Card footer: the quote link follows the brand on show -->
           <div class="bw-system-footer">
-            <a href="{{ url_for('contact') }}?system={{ system.id }}" class="btn bw-btn-primary w-100">
-              <i class="fa-solid fa-phone-volume me-2"></i>Contact for Quote
+            {% for b in system.brands or [{'label': ''}] %}
+            <a href="{{ url_for('quote', system=system.id, brand=b.label) }}" data-brand="{{ loop.index0 }}"
+               class="btn bw-btn-primary w-100 {% if not loop.first %}d-none{% endif %}">
+              <i class="fa-brands fa-whatsapp me-2"></i>Get a Quote
             </a>
+            {% endfor %}
           </div>
         </div>
       </div>
@@ -183,18 +136,11 @@
 <section class="bw-section bw-section--gray">
   <div class="container-xl">
     <div class="bw-section-header" data-aos="fade-up">
-      <span class="bw-section-eyebrow">Every System Includes</span>
-      <h2 class="bw-section-title">Complete Installation Package</h2>
+      <span class="bw-section-eyebrow">{{ pages.systems_items_eyebrow }}</span>
+      <h2 class="bw-section-title">{{ pages.systems_items_title }}</h2>
     </div>
     <div class="row g-4 mt-2">
-      {% for item in [
-        {'icon': 'fa-droplet', 'title': 'UV-Resistant Tank', 'desc': 'Food-grade polyethylene tanks rated for 10+ years outdoors.'},
-        {'icon': 'fa-gear', 'title': 'Grundfos Pump', 'desc': 'Industry-leading pressure pumps with built-in thermal protection.'},
-        {'icon': 'fa-sliders', 'title': 'Pressure Switch', 'desc': 'Auto cut-in/cut-out switch factory-set for optimal household pressure.'},
-        {'icon': 'fa-arrow-right-to-bracket', 'title': 'Non-Return Valve', 'desc': 'Prevents backflow and protects your pump from pressure surges.'},
-        {'icon': 'fa-table-cells', 'title': 'Tank Stand', 'desc': 'Galvanised or powder-coated steel stand sized for your tank.'},
-        {'icon': 'fa-screwdriver-wrench', 'title': 'Installation Kit', 'desc': 'All pipework, fittings, float valve, and labour included.'},
-      ] %}
+      {% for item in content.package_items %}
       <div class="col-sm-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 60 }}">
         <div class="d-flex gap-3 align-items-start">
           <div class="bw-package-icon">
@@ -215,47 +161,18 @@
 
 {% block extra_scripts %}
 <script>
-// State: track which brand index is active per system
-const brandOrder = ['jojo', 'eco'];
-const brandState = {};
-
-document.querySelectorAll('[id^="img-wrap-"]').forEach(wrap => {
-  const sysId = wrap.id.replace('img-wrap-', '');
-  brandState[sysId] = 0; // 0 = jojo, 1 = eco
-});
-
-function switchBrand(sysId, direction) {
-  const current = brandState[sysId];
-  const next = (current + direction + brandOrder.length) % brandOrder.length;
-  const currentBrand = brandOrder[current];
-  const nextBrand = brandOrder[next];
-
-  // Swap images
-  const currentImg = document.getElementById(`img-${currentBrand}-${sysId}`);
-  const nextImg = document.getElementById(`img-${nextBrand}-${sysId}`);
-  currentImg.classList.remove('bw-brand-img--active');
-  nextImg.classList.add('bw-brand-img--active');
-
-  // Swap detail panels
-  document.getElementById(`detail-${currentBrand}-${sysId}`).classList.add('d-none');
-  document.getElementById(`detail-${nextBrand}-${sysId}`).classList.remove('d-none');
-
-  // Swap component tank + stand items
-  document.getElementById(`comp-tank-${currentBrand}-${sysId}`).classList.add('d-none');
-  document.getElementById(`comp-tank-${nextBrand}-${sysId}`).classList.remove('d-none');
-  document.getElementById(`comp-stand-${currentBrand}-${sysId}`).classList.add('d-none');
-  document.getElementById(`comp-stand-${nextBrand}-${sysId}`).classList.remove('d-none');
-
-  // Update label pill
-  document.getElementById(`brand-text-${sysId}`).textContent = nextBrand === 'jojo' ? 'JoJo' : 'Eco';
-  const dot = document.querySelector(`#brand-label-${sysId} .bw-brand-dot`);
-  dot.className = `bw-brand-dot bw-brand-dot--${nextBrand}`;
-
-  // Update indicator dots
-  document.getElementById(`dot-${currentBrand}-${sysId}`).classList.remove('bw-dot--active');
-  document.getElementById(`dot-${nextBrand}-${sysId}`).classList.add('bw-dot--active');
-
-  brandState[sysId] = next;
-}
+// Arrows on a card swap everything marked with that brand's number
+document.querySelectorAll('[data-switch]').forEach(button => button.addEventListener('click', () => {
+  const card = button.closest('[data-system]');
+  const count = card.querySelectorAll('.bw-dot').length;
+  const next = (Number(card.dataset.active || 0) + Number(button.dataset.switch) + count) % count;
+  card.dataset.active = next;
+  card.querySelectorAll('[data-brand]').forEach(el => {
+    const on = Number(el.dataset.brand) === next;
+    if (el.classList.contains('bw-brand-img')) el.classList.toggle('bw-brand-img--active', on);
+    else if (el.classList.contains('bw-dot')) el.classList.toggle('bw-dot--active', on);
+    else el.classList.toggle('d-none', !on);
+  });
+}));
 </script>
 {% endblock %}

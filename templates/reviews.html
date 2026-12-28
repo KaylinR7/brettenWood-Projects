@@ -8,10 +8,10 @@
   <div class="container-xl">
     <div class="row">
       <div class="col" data-aos="fade-right">
-        <span class="bw-section-eyebrow bw-section-eyebrow--light">What Our Clients Say</span>
-        <h1 class="bw-page-title">Customer Reviews</h1>
+        <span class="bw-section-eyebrow bw-section-eyebrow--light">{{ pages.reviews_eyebrow }}</span>
+        <h1 class="bw-page-title">{{ pages.reviews_title }}</h1>
         <p class="bw-page-subtitle">
-          Real feedback from homeowners and businesses we've served across KZN.
+          {{ pages.reviews_subtitle }}
         </p>
       </div>
     </div>
@@ -19,13 +19,14 @@
 </section>
 
 <!-- Summary Stats -->
+{% if reviews %}
 <section class="bw-section bw-section--gray py-4">
   <div class="container-xl">
     <div class="row g-4 align-items-center">
       <div class="col-md-4 text-center" data-aos="zoom-in">
-        <div class="bw-rating-big">4.9</div>
+        <div class="bw-rating-big">{{ average }}</div>
         <div class="bw-stars-display mb-1">
-          {% for i in range(5) %}<i class="fa-solid fa-star"></i>{% endfor %}
+          {% for i in range(5) %}<i class="{{ 'fa-solid' if i < average|float|round|int else 'fa-regular' }} fa-star"></i>{% endfor %}
         </div>
         <p class="text-muted small">Average Rating</p>
       </div>
@@ -35,7 +36,7 @@
           <span class="bw-star-label">{{ star }}★</span>
           <div class="progress flex-grow-1 bw-rating-bar">
             <div class="progress-bar bw-rating-fill"
-                 style="width: {% if reviews %}{{ [(reviews | selectattr('rating', 'equalto', star) | list | length) / reviews|length * 100, 0] | max | round | int }}{% else %}{{ [100, 80, 0, 0, 0][5 - star] }}{% endif %}%"></div>
+                 style="width: {% if reviews %}{{ [(reviews | selectattr('rating', 'equalto', star) | list | length) / reviews|length * 100, 0] | max | round | int }}{% endif %}%"></div>
           </div>
           <span class="bw-star-count text-muted small">
             {{ reviews | selectattr('rating', 'equalto', star) | list | length }}
@@ -47,6 +48,7 @@
   </div>
 </section>
 
+{% endif %}
 <!-- Reviews Grid -->
 <section class="bw-section">
   <div class="container-xl">
@@ -110,6 +112,7 @@
 
         <div class="bw-form-card" data-aos="fade-up" data-aos-delay="100">
           <form method="POST" action="{{ url_for('submit_review') }}" id="reviewForm" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <!-- Name -->
             <div class="mb-4">

@@ -1902,3 +1902,38 @@ img {
     padding: 0.45rem 0.65rem;
   }
 }
+
+/* ===================================================
+   PHONE LAYOUT + ADMIN EDITORS
+   =================================================== */
+/* Slide-in animations and wide gutters must not widen the page. "clip" keeps sticky bars working. */
+main,
+.bw-footer {
+  overflow-x: clip;
+}
+
+#services {
+  scroll-margin-top: 80px;
+}
+
+.bw-admin-details {
+  padding: 1rem 1.25rem;
+}
+
+.bw-admin-details summary {
+  cursor: pointer;
+}
+
+.bw-admin-thumb {
+  max-height: 110px;
+  border-radius: var(--bw-radius);
+}
+
+.bw-admin-cover {
+  display: inline-block;
+  width: 60px;
+  height: 45px;
+  margin-right: 0.75rem;
+  object-fit: cover;
+  border-radius: var(--bw-radius);
+}

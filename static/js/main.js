@@ -40,7 +40,8 @@ document.addEventListener('DOMContentLoaded', function () {
 // ----------------------------------------------------------------
 document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
   anchor.addEventListener('click', function (e) {
-    const target = document.querySelector(this.getAttribute('href'));
+    const id = this.getAttribute('href').slice(1);
+    const target = id && document.getElementById(id);
     if (target) {
       e.preventDefault();
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -115,28 +116,6 @@ document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
 })();
 
 // ----------------------------------------------------------------
-// Bootstrap form validation (contact form)
-// ----------------------------------------------------------------
-(function () {
-  const contactForm = document.getElementById('contactForm');
-  if (!contactForm) return;
-
-  contactForm.addEventListener('submit', function (e) {
-    if (!contactForm.checkValidity()) {
-      e.preventDefault();
-      e.stopPropagation();
-    } else {
-      const btn = contactForm.querySelector('button[type="submit"]');
-      if (btn) {
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending…';
-        btn.disabled = true;
-      }
-    }
-    contactForm.classList.add('was-validated');
-  }, false);
-})();
-
-// ----------------------------------------------------------------
 // Button press micro-interaction
 // ----------------------------------------------------------------
 document.addEventListener('mousedown', function (e) {
@@ -157,22 +136,6 @@ document.addEventListener('mouseup', function (e) {
       var bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
       if (bsAlert) bsAlert.close();
     }, 6000);
-  });
-})();
-
-// ----------------------------------------------------------------
-// Filter-bar active state (client-side portfolio filtering)
-// ----------------------------------------------------------------
-(function () {
-  // Portfolio already filtered server-side; this adds instant visual feedback
-  var portfolioCards = document.querySelectorAll('.portfolio-item');
-  if (!portfolioCards.length) return;
-
-  document.querySelectorAll('.bw-filter-btn').forEach(function (btn) {
-    btn.addEventListener('click', function (e) {
-      // Let the link navigate (server-side filter)
-      // If we ever want client-side, implement here
-    });
   });
 })();
 

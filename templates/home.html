@@ -24,8 +24,8 @@
           <a href="{{ url_for('systems') }}" class="btn bw-btn-primary btn-lg px-5">
             <i class="fa-solid fa-water me-2"></i>{{ content.hero.btn_primary_text }}
           </a>
-          <a href="{{ url_for('contact') }}" class="btn bw-btn-outline btn-lg px-5">
-            <i class="fa-solid fa-phone me-2"></i>{{ content.hero.btn_secondary_text }}
+          <a href="{{ url_for('quote') }}" class="btn bw-btn-outline btn-lg px-5">
+            <i class="fa-brands fa-whatsapp me-2"></i>{{ content.hero.btn_secondary_text }}
           </a>
         </div>
       </div>
@@ -53,8 +53,8 @@
 <section class="bw-stats-banner">
   <div class="container-xl">
     <div class="row g-0 text-center">
-      {% for stat in content.stats %}
-      <div class="col-6 col-md-3 bw-stat-item" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 80 }}">
+      {% for stat in stats %}
+      <div class="col-6 col-md bw-stat-item" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 80 }}">
         <i class="fa-solid {{ stat.icon }} bw-stat-icon"></i>
         <div class="bw-stat-value">{{ stat.value }}</div>
         <div class="bw-stat-label">{{ stat.label }}</div>
@@ -68,13 +68,13 @@
 <section class="bw-section">
   <div class="container-xl">
     <div class="bw-section-header" data-aos="fade-up">
-      <span class="bw-section-eyebrow">The Brettenwood Standard</span>
-      <h2 class="bw-section-title">Why Choose Us</h2>
+      <span class="bw-section-eyebrow">{{ pages.home_why_eyebrow }}</span>
+      <h2 class="bw-section-title">{{ pages.home_why_title }}</h2>
     </div>
     <div class="row g-4 mt-2">
       {% for feat in content.features %}
       <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
-        <div class="bw-feature-card{% if feat.dark %} bw-feature-card--dark{% endif %}">
+        <div class="bw-feature-card{% if feat.style == 'dark' %} bw-feature-card--dark{% endif %}">
           <div class="bw-feature-icon"><i class="fa-solid {{ feat.icon }}"></i></div>
           <h3 class="bw-feature-title">{{ feat.title }}</h3>
           <p class="bw-feature-text">{{ feat.text }}</p>
@@ -86,18 +86,19 @@
 </section>
 
 <!-- ===== SERVICES OVERVIEW ===== -->
-<section class="bw-section bw-section--gray">
+<section id="services" class="bw-section bw-section--gray">
   <div class="container-xl">
     <div class="row g-5 align-items-center">
       <div class="col-lg-5" data-aos="fade-right">
         <div class="bw-img-frame">
-          <img src="{{ url_for('static', filename='images/pump_system.jpg') }}"
-               onerror="this.src='https://images.unsplash.com/photo-1559302504-64aae6ca6b6d?w=600&q=80'"
-               alt="Professional Grundfos pump installation"
-               class="bw-img-featured">
+          <img src="{{ url_for('static', filename=content.services.image) }}"
+               alt="Water tank and pump installed by BrettenWood Projects"
+               loading="lazy" class="bw-img-featured">
+          {% if content.services.image_badge %}
           <div class="bw-img-badge">
-            <i class="fa-solid fa-droplet"></i> Grundfos Certified
+            <i class="fa-solid fa-droplet"></i> {{ content.services.image_badge }}
           </div>
+          {% endif %}
         </div>
       </div>
       <div class="col-lg-7" data-aos="fade-left">
@@ -129,8 +130,8 @@
 <section class="bw-section">
   <div class="container-xl">
     <div class="bw-section-header" data-aos="fade-up">
-      <span class="bw-section-eyebrow">Coverage</span>
-      <h2 class="bw-section-title">Our Service Areas</h2>
+      <span class="bw-section-eyebrow">{{ pages.home_areas_eyebrow }}</span>
+      <h2 class="bw-section-title">{{ pages.home_areas_title }}</h2>
     </div>
     <div class="row g-3 mt-3">
       {% for area in content.areas %}

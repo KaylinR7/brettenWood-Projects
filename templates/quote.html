@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ content.quote.title }} | BrettenWood Projects{% endblock %}
+
+{% macro choice(id, name, label, options, first) %}
+<div class="col-sm-6">
+  <label for="{{ id }}" class="bw-form-label">{{ label }}</label>
+  <select id="{{ id }}" name="{{ name }}" class="form-select bw-form-select">
+    <option value="">{{ first }}</option>
+    {% for o in options %}<option {% if request.form.get(name) == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% block content %}
+<section class="bw-page-header">
+  <div class="container-xl">
+    <span class="bw-section-eyebrow bw-section-eyebrow--light">{{ content.quote.eyebrow }}</span>
+    <h1 class="bw-page-title">{{ content.quote.title }}</h1>
+    <p class="bw-page-subtitle">{{ content.quote.subtitle }}</p>
+  </div>
+</section>
+
+<section class="bw-section">
+  <div class="container-xl">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="bw-form-card">
+          <form method="POST" action="{{ url_for('quote') }}" target="_blank">
+            <div class="row g-3">
+              {% if project %}
+              <div class="col-12">
+                <label for="q-project" class="bw-form-label">Similar to this project</label>
+                <input type="text" id="q-project" name="project" value="{{ project }}" readonly class="form-control bw-form-input">
+              </div>
+              {% endif %}
+              <div class="col-12">
+                <label for="q-package" class="bw-form-label">Package</label>
+                <select id="q-package" name="package" class="form-select bw-form-select">
+                  <option>{{ content.quote.other_option }}</option>
+                  {% for o in options %}<option {% if o == selected %}selected{% endif %}>{{ o }}</option>{% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="q-name" class="bw-form-label">Full Name <span class="text-danger">*</span></label>
+                <input type="text" id="q-name" name="name" value="{{ request.form.get('name', '') }}" autocomplete="name" maxlength="200" required class="form-control bw-form-input">
+              </div>
+              <div class="col-sm-6">
+                <label for="q-phone" class="bw-form-label">Phone <span class="text-danger">*</span></label>
+                <input type="tel" id="q-phone" name="phone" value="{{ request.form.get('phone', '') }}" autocomplete="tel" maxlength="30" required class="form-control bw-form-input">
+              </div>
+              <div class="col-sm-6">
+                <label for="q-email" class="bw-form-label">Email <span class="text-muted">(optional)</span></label>
+                <input type="email" id="q-email" name="email" value="{{ request.form.get('email', '') }}" autocomplete="email" class="form-control bw-form-input">
+              </div>
+              <div class="col-sm-6">
+                <label for="q-suburb" class="bw-form-label">Suburb <span class="text-danger">*</span></label>
+                <input type="text" id="q-suburb" name="suburb" value="{{ request.form.get('suburb', '') }}" placeholder="e.g. Westville" maxlength="200" required class="form-control bw-form-input">
+              </div>
+              {{ choice('q-property', 'property', 'Property type', content.quote.property_types, 'Select…') }}
+              {{ choice('q-when', 'timeframe', 'When do you need it?', content.quote.timeframes, 'Select…') }}
+              <div class="col-12">
+                <label for="q-message" class="bw-form-label">Anything else? <span class="text-muted">(optional)</span></label>
+                <textarea id="q-message" name="message" rows="4" maxlength="1200" class="form-control bw-form-textarea"
+                          placeholder="e.g. number of people at home, space for the tank, existing pump">{{ request.form.get('message', '') }}</textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn bw-btn-primary btn-lg w-100">
+                  <i class="fa-brands fa-whatsapp me-2"></i>{{ content.quote.button }}
+                </button>
+                <small class="text-muted d-block text-center mt-2">WhatsApp opens with your details filled in. Press send there to reach us.</small>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

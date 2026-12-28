@@ -35,3 +35,9 @@ node_modules/
 
 # Database
 *.db
+
+# Live data, backups and secret key
+data/
+
+# Photos uploaded in the admin portal
+static/images/site/

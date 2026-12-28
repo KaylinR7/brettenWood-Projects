@@ -8,11 +8,9 @@
   <div class="container-xl">
     <div class="row">
       <div class="col" data-aos="fade-right">
-        <span class="bw-section-eyebrow bw-section-eyebrow--light">Our Work</span>
-        <h1 class="bw-page-title">Project Portfolio</h1>
-        <p class="bw-page-subtitle">
-          Completed water backup installations across KwaZulu-Natal—residential and commercial.
-        </p>
+        <span class="bw-section-eyebrow bw-section-eyebrow--light">{{ pages.portfolio_eyebrow }}</span>
+        <h1 class="bw-page-title">{{ pages.portfolio_title }}</h1>
+        <p class="bw-page-subtitle">{{ pages.portfolio_subtitle }}</p>
       </div>
     </div>
   </div>
@@ -79,36 +77,10 @@
       {% endfor %}
     </div>
     {% else %}
-    <!-- No images yet -->
-    <div class="text-center mb-4" data-aos="fade-up">
-      <div class="bw-portfolio-placeholder-msg">
-        <i class="fa-solid fa-images fa-4x mb-4"></i>
-        <h3>Portfolio is empty</h3>
-        <p class="mb-4">
-          Add new project photos through the secure Admin Portal dashboard.
-        </p>
-        <a href="{{ url_for('contact') }}" class="btn bw-btn-primary">
-          <i class="fa-solid fa-phone me-2"></i>Enquire About a Project
-        </a>
-      </div>
-    </div>
-    <!-- Demo placeholder cards -->
-    <div class="row g-3">
-      {% for i in range(1, 9) %}
-      <div class="col-sm-6 col-md-4 col-lg-3" data-aos="zoom-in" data-aos-delay="{{ loop.index0 * 60 }}">
-        <div class="bw-portfolio-card bw-portfolio-card--placeholder">
-          <div class="bw-portfolio-img-wrap">
-            <div class="bw-portfolio-placeholder-img">
-              <i class="fa-solid fa-droplet fa-3x"></i>
-            </div>
-          </div>
-          <div class="bw-portfolio-caption">
-            <h3 class="bw-portfolio-title">Installation #{{ i }}</h3>
-            <p class="bw-portfolio-desc">KZN Residential Project</p>
-          </div>
-        </div>
-      </div>
-      {% endfor %}
+    <div class="bw-empty-state">
+      <i class="fa-solid fa-images fa-3x mb-3"></i>
+      <h3>No projects here yet.</h3>
+      <a href="{{ url_for('quote') }}" class="btn bw-btn-primary mt-3">Get a Quote</a>
     </div>
     {% endif %}
   </div>
@@ -118,13 +90,13 @@
 <!-- CTA -->
 <section class="bw-cta-section">
   <div class="container-xl text-center">
-    <h2 class="bw-cta-title" data-aos="fade-up">Want a similar installation?</h2>
+    <h2 class="bw-cta-title" data-aos="fade-up">{{ pages.portfolio_cta_title }}</h2>
     <p class="bw-cta-text" data-aos="fade-up" data-aos-delay="100">
-      Get in touch and we'll assess your property and recommend the right system.
+      {{ pages.portfolio_cta_text }}
     </p>
-    <a href="{{ url_for('contact') }}" class="btn bw-btn-primary btn-lg mt-3"
+    <a href="{{ url_for('quote') }}" class="btn bw-btn-primary btn-lg mt-3"
        data-aos="fade-up" data-aos-delay="200">
-      <i class="fa-solid fa-calendar-check me-2"></i>Book a Free Assessment
+      <i class="fa-solid fa-calendar-check me-2"></i>{{ pages.portfolio_cta_button }}
     </a>
   </div>
 </section>
@@ -158,8 +130,8 @@
           <span id="lightboxCat" class="bw-portfolio-cat-badge mb-3 d-inline-block"></span>
           <h3 id="lightboxTitle" class="fw-bold mb-3"></h3>
           <p id="lightboxDesc" class="text-muted mb-4"></p>
-          <a href="{{ url_for('contact') }}" class="btn bw-btn-primary">
-            <i class="fa-solid fa-phone-volume me-2"></i>Get a Similar Quote
+          <a href="{{ url_for('quote') }}" id="lightboxQuote" class="btn bw-btn-primary">
+            <i class="fa-brands fa-whatsapp me-2"></i>Get a Similar Quote
           </a>
         </div>
       </div>
@@ -182,6 +154,7 @@ document.querySelectorAll('.bw-portfolio-card[data-bs-toggle="modal"]').forEach(
       document.getElementById('lightboxTitle').textContent = project.title;
       document.getElementById('lightboxDesc').textContent = project.description;
       document.getElementById('lightboxCat').textContent = project.category;
+      document.getElementById('lightboxQuote').href = '{{ url_for('quote') }}?project=' + project.id;
       
       const carouselInner = document.getElementById('carouselInner');
       carouselInner.innerHTML = ''; // clear existing

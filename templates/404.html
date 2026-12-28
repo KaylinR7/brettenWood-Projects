@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found | BrettenWood Projects{% endblock %}
+{% block content %}
+<section class="bw-page-header">
+  <div class="container-xl">
+    <h1 class="bw-page-title">Page Not Found</h1>
+    <p class="bw-page-subtitle">That page doesn't exist or has moved.</p>
+    <a href="{{ url_for('home') }}" class="btn bw-btn-primary mt-3">Back to Home</a>
+  </div>
+</section>
+{% endblock %}
