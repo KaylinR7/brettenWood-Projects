@@ -1525,19 +1525,6 @@ img {
     color: var(--bw-gray-600);
   }
 
-  .bw-service-area-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--bw-gray-200);
-    font-size: 0.88rem;
-  }
-
-  .bw-service-area-row:last-child {
-    border-bottom: none;
-  }
-
   .bw-contact-highlight {
     background: var(--bw-black);
     color: var(--bw-white);
@@ -1546,20 +1533,9 @@ img {
     line-height: 1.5;
   }
 
-  /* Map placeholder */
-  .bw-map-placeholder {
-    background: var(--bw-gray-200);
-    min-height: 260px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px dashed var(--bw-gray-400);
-    position: relative;
-  }
-
-  .bw-map-overlay {
-    text-align: center;
-    color: var(--bw-gray-600);
+  .bw-area-ask {
+    color: var(--bw-black);
+    font-weight: 700;
   }
 
   /* ===================================================

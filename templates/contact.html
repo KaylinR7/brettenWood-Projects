@@ -119,24 +119,6 @@
             </ul>
           </div>
 
-          <!-- Service areas -->
-          <div class="bw-contact-info-card">
-            <h3 class="bw-contact-info-title">Service Areas</h3>
-            <div class="row g-2">
-              {% for area in content.areas %}
-              <div class="col-12">
-                <div class="bw-service-area-row">
-                  <i class="fa-solid fa-location-dot text-dark me-2"></i>
-                  <div>
-                    <strong>{{ area.name }}</strong>
-                    <small class="text-muted d-block">{{ area.desc }}</small>
-                  </div>
-                </div>
-              </div>
-              {% endfor %}
-            </div>
-          </div>
-
           <!-- Response time -->
           <div class="bw-contact-highlight">
             <i class="fa-solid fa-bolt me-2"></i>
@@ -149,16 +131,28 @@
   </div>
 </section>
 
-<!-- Map placeholder -->
-<section class="bw-section bw-section--gray py-4">
+<!-- Service areas -->
+<section class="bw-section pt-0">
   <div class="container-xl">
-    <div class="bw-map-placeholder" data-aos="fade-up">
-      <div class="bw-map-overlay">
-        <i class="fa-solid fa-map-location-dot fa-3x mb-3"></i>
-        <h4>{{ pages.contact_map_title }}</h4>
-        <p class="mb-0">{{ pages.contact_map_text }}</p>
-      </div>
+    <div class="bw-section-header">
+      <h2 class="bw-section-title">{{ pages.contact_areas_title }}</h2>
     </div>
+    <div class="row g-3 mt-2">
+      {% for area in content.areas %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="bw-area-card">
+          <i class="fa-solid {{ area.icon }} bw-area-icon"></i>
+          <h3 class="bw-area-name">{{ area.name }}</h3>
+          <p class="bw-area-desc">{{ area.desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if pages.contact_areas_text %}
+    <p class="text-center mt-4 mb-0">
+      <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="bw-area-ask"><i class="fa-brands fa-whatsapp me-2"></i>{{ pages.contact_areas_text }}</a>
+    </p>
+    {% endif %}
   </div>
 </section>
 
