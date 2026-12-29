@@ -59,7 +59,7 @@
       <label class="bw-form-label w-100">What's included
         <textarea name="included" rows="{{ [p.included|length + 1, 5]|max }}" class="form-control bw-form-textarea mt-1">{{ p.included|join('\n') }}</textarea>
       </label>
-      <small class="text-muted">One per line. The tank, pump and stand are added to the list automatically.</small>
+      <small class="text-muted">One per line. The tank, pump and base are added to the list automatically.</small>
     </div>
     {% for i in range(2) %}
     {% set b = p.brands[i] if p.brands|length > i else {'label': '', 'tank_name': '', 'stand': '', 'image': ''} %}
@@ -68,7 +68,7 @@
         <strong class="d-block mb-2">Tank option {{ i + 1 }}{% if i %} <span class="text-muted fw-normal">(optional)</span>{% endif %}</strong>
         {{ text('Brand', 'brand' ~ i ~ '_label', b.label, 'e.g. JoJo') }}
         {{ text('Tank', 'brand' ~ i ~ '_tank_name', b.tank_name) }}
-        {{ text('Stand', 'brand' ~ i ~ '_stand', b.stand) }}
+        {{ text('Base', 'brand' ~ i ~ '_stand', b.stand) }}
         {% if b.image %}<img src="{{ url_for('static', filename=b.image) }}" alt="" class="bw-admin-thumb my-2">{% endif %}
         <label class="bw-form-label w-100">{{ 'Replace photo' if b.image else 'Photo' }}
           <input type="file" name="brand{{ i }}_image" accept="image/jpeg,image/png,image/webp" class="form-control bw-form-input mt-1">
