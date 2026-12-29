@@ -69,7 +69,6 @@ def get_db():
     if 'db' not in g:
         g.db = sqlite3.connect(DATABASE)
         g.db.row_factory = sqlite3.Row          # rows behave like dicts
-        g.db.execute('PRAGMA journal_mode=WAL')  # better concurrency
     return g.db
 
 
@@ -85,6 +84,8 @@ def init_db():
     """Create missing tables and columns. Safe to run on every start."""
     os.makedirs(DATA_DIR, exist_ok=True)
     conn = sqlite3.connect(DATABASE)
+    # Not WAL: it breaks when the files are on network storage, as on some hosts
+    conn.execute('PRAGMA journal_mode=DELETE')
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
