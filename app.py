@@ -14,6 +14,7 @@ import click
 from dotenv import load_dotenv
 from flask import (Flask, abort, flash, g, redirect, render_template, request,
                    session, url_for)
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from content import DEFAULTS, SECTIONS
@@ -53,6 +54,11 @@ app.config.update(
     # Set BW_HTTPS=1 on the live server so the login cookie is only sent over https
     SESSION_COOKIE_SECURE=os.environ.get('BW_HTTPS') == '1',
 )
+# Set BW_PROXY=1 when the host puts its own server in front of the site, so limits
+# count each visitor instead of that server. Leave it off otherwise: visitors could
+# then fake their address.
+if os.environ.get('BW_PROXY') == '1':
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
 
 # ---------------------------------------------------------------------------
@@ -118,6 +124,8 @@ def init_db():
         )
     ''')
     cur.execute('CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+
+    cur.execute('CREATE TABLE IF NOT EXISTS attempts (kind TEXT NOT NULL, visitor TEXT NOT NULL, at REAL NOT NULL)')
 
     # Reviews wait for approval. Reviews from before this existed also start as pending.
     if 'approved' not in [r['name'] for r in cur.execute('PRAGMA table_info(reviews)')]:
@@ -269,7 +277,33 @@ def save_images(files, folder, prefix):
 # ---------------------------------------------------------------------------
 MAX_FAILED_LOGINS = 8
 LOCKOUT_SECONDS = 10 * 60
-failed_logins = {}
+MAX_REVIEWS = 5                 # per visitor...
+REVIEW_SECONDS = 60 * 60        # ...per hour
+MAX_PENDING_REVIEWS = 100
+VISITOR_POST_BYTES = 64 * 1024  # plenty for text; only the admin uploads photos
+
+
+def attempts_left(kind, limit, seconds):
+    """Kept in the database so every server process sees the same count."""
+    db = get_db()
+    db.execute('DELETE FROM attempts WHERE kind = ? AND at < ?', (kind, time.time() - seconds))
+    db.commit()
+    used = db.execute('SELECT COUNT(*) FROM attempts WHERE kind = ? AND visitor = ?',
+                      (kind, request.remote_addr or '')).fetchone()[0]
+    return used < limit
+
+
+def add_attempt(kind):
+    db = get_db()
+    db.execute('INSERT INTO attempts (kind, visitor, at) VALUES (?, ?, ?)',
+               (kind, request.remote_addr or '', time.time()))
+    db.commit()
+
+
+def clear_attempts(kind):
+    db = get_db()
+    db.execute('DELETE FROM attempts WHERE kind = ? AND visitor = ?', (kind, request.remote_addr or ''))
+    db.commit()
 
 
 def password_source():
@@ -309,6 +343,8 @@ PUBLIC_POSTS = NO_CSRF | {'submit_review', 'admin_portal'}
 def protect_posts():
     if request.method != 'POST' or request.endpoint is None:
         return None
+    if not is_admin():
+        request.max_content_length = VISITOR_POST_BYTES
     if request.endpoint not in NO_CSRF:
         sent = request.form.get('csrf_token', '')
         if not hmac.compare_digest(sent.encode(), session.get('csrf', '').encode()) or not sent:
@@ -320,8 +356,30 @@ def protect_posts():
     return None
 
 
+def csp_nonce():
+    """Marks this page's own scripts. The browser refuses any other script."""
+    if 'csp_nonce' not in g:
+        g.csp_nonce = secrets.token_urlsafe(16)
+    return g.csp_nonce
+
+
 @app.after_request
 def security_headers(response):
+    if response.mimetype == 'text/html':
+        response.headers['Content-Security-Policy'] = '; '.join([
+            "default-src 'self'",
+            f"script-src 'nonce-{csp_nonce()}'",
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com "
+            'https://fonts.googleapis.com',
+            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com",
+            "img-src 'self' data:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'self'"])
+    if request.endpoint == 'admin_portal':
+        response.headers['Cache-Control'] = 'no-store'
+    if app.config['SESSION_COOKIE_SECURE']:
+        response.headers['Strict-Transport-Security'] = 'max-age=2592000'   # 30 days
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
@@ -338,6 +396,7 @@ def template_globals():
         'tel_url': 'tel:+' + phone_digits(content['settings']['phone']),
         'whatsapp_link': whatsapp_url(),
         'csrf_token': csrf_token,
+        'csp_nonce': csp_nonce,
         'current_year': datetime.now().year,
     }
 
@@ -406,6 +465,11 @@ def submit_review():
         return redirect(url_for('reviews'))
 
     db = get_db()
+    pending = db.execute('SELECT COUNT(*) FROM reviews WHERE approved = 0').fetchone()[0]
+    if pending >= MAX_PENDING_REVIEWS or not attempts_left('review', MAX_REVIEWS, REVIEW_SECONDS):
+        flash('We cannot take more reviews right now. Please try again later.', 'danger')
+        return redirect(url_for('reviews'))
+    add_attempt('review')
     db.execute('INSERT INTO reviews (name, email, rating, title, review, timestamp, approved) '
                'VALUES (?, ?, ?, ?, ?, ?, 0)',
                (name, form.get('email', '').strip()[:120], int(rating),
@@ -456,8 +520,9 @@ def quote():
                     (i == 0 and request.args.get('brand') not in labels)):
                 selected = text
     project = request.form.get('project', '')
-    if not project and request.args.get('project', '').isdigit():
-        project = next((p['title'] for p in load_projects() if p['id'] == int(request.args['project'])), '')
+    if not project:
+        project_id = request.args.get('project', type=int)   # None unless it is a number
+        project = next((p['title'] for p in load_projects() if p['id'] == project_id), '')
     return render_template('quote.html', options=options, selected=selected, project=project)
 
 
@@ -490,17 +555,15 @@ def admin_portal():
     if request.method == 'POST':
         action = request.form.get('action')
         if action == 'login':
-            ip = request.remote_addr
-            recent = [t for t in failed_logins.get(ip, []) if time.time() - t < LOCKOUT_SECONDS]
-            if len(recent) >= MAX_FAILED_LOGINS:
+            if not attempts_left('login', MAX_FAILED_LOGINS, LOCKOUT_SECONDS):
                 flash('Too many wrong passwords. Please wait 10 minutes.', 'danger')
             elif password_matches(request.form.get('password', '')):
-                failed_logins.pop(ip, None)
+                clear_attempts('login')
                 session.clear()
                 session['admin'] = admin_token()
                 flash('Welcome back.', 'success')
             else:
-                failed_logins[ip] = recent + [time.time()]
+                add_attempt('login')
                 flash('Incorrect password.', 'danger')
         elif action == 'logout':
             session.clear()
@@ -695,6 +758,13 @@ def not_found(e):
 
 @app.errorhandler(413)
 def too_large(e):
+    page = {'quote': 'quote', 'submit_contact': 'contact', 'submit_review': 'reviews'}.get(request.endpoint)
+    if page:
+        flash('That message is too long. Please shorten it and try again.', 'danger')
+        return redirect(url_for(page), code=303)
+    if not is_admin():
+        flash('Please log in first.', 'danger')
+        return redirect(url_for('admin_portal'))
     flash('Those photos are too large together (80 MB limit). Try fewer at a time.', 'danger')
     return redirect(url_for('admin_portal'))
 

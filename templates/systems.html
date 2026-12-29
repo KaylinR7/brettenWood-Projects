@@ -160,7 +160,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 // Arrows on a card swap everything marked with that brand's number
 document.querySelectorAll('[data-switch]').forEach(button => button.addEventListener('click', () => {
   const card = button.closest('[data-system]');

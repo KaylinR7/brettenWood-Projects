@@ -174,7 +174,7 @@
           <div class="pt-4">
             {{ package_form(p, loop.index) }}
             <form method="POST" action="{{ url_for('delete_package', package_id=p.id) }}" class="mt-3 text-end"
-                  onsubmit="return confirm('Delete this package? To take it off the site for a while, untick Show on site instead.');">
+                  data-confirm="Delete this package? To take it off the site for a while, untick Show on site instead.">
               {{ csrf() }}
               <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can me-1"></i>Delete package</button>
             </form>
@@ -225,7 +225,7 @@
                   <button type="submit" class="btn bw-btn-primary w-100">Save Project</button>
                 </form>
                 <form method="POST" action="{{ url_for('delete_project', project_id=item.id) }}" class="mt-3 text-end"
-                      onsubmit="return confirm('Delete this project and all its photos permanently?');">
+                      data-confirm="Delete this project and all its photos permanently?">
                   {{ csrf() }}
                   <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-regular fa-trash-can me-1"></i>Delete project</button>
                 </form>
@@ -252,7 +252,7 @@
           <form method="POST" action="{{ url_for('moderate_review', review_id=r.id) }}" class="d-flex gap-2">
             {{ csrf() }}
             <button name="action" value="{{ 'hide' if r.approved else 'approve' }}" class="btn btn-sm btn-dark">{{ 'Hide' if r.approved else 'Approve' }}</button>
-            <button name="action" value="delete" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this review permanently?');">Delete</button>
+            <button name="action" value="delete" class="btn btn-sm btn-outline-danger" data-confirm="Delete this review permanently?">Delete</button>
           </form>
         </div>
         {% else %}
@@ -313,7 +313,13 @@
 
 {% block extra_scripts %}
 {% if is_authenticated %}
-<script>
+<script nonce="{{ csp_nonce() }}">
+// Ask before deleting
+document.addEventListener('submit', e => {
+  const message = (e.submitter && e.submitter.dataset.confirm) || e.target.dataset.confirm;
+  if (message && !confirm(message)) e.preventDefault();
+});
+
 document.querySelectorAll('[data-upload]').forEach(form => form.addEventListener('submit', () => {
   const btn = form.querySelector('button[type="submit"]');
   btn.textContent = 'Uploading…';

@@ -141,7 +141,7 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script>
+<script nonce="{{ csp_nonce() }}">
 window.portfolioProjects = {{ projects|tojson|safe }};
 
 // Lightbox population
